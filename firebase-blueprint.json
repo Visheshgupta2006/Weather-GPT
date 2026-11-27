@@ -1,0 +1,497 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Cloud-synced user weather preferences, routine schedule, and display configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "homeLocation": {
+          "type": "string",
+          "description": "Primary home city or village.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "workLocation": {
+          "type": "string",
+          "description": "Work or field location.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "workHoursStart": {
+          "type": "string",
+          "description": "Routine start time (HH:MM).",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "workHoursEnd": {
+          "type": "string",
+          "description": "Routine end time (HH:MM).",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "exerciseTime": {
+          "type": "string",
+          "description": "Preferred outdoor exercise time (HH:MM).",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "cyclingTime": {
+          "type": "string",
+          "description": "Preferred commute/cycling time (HH:MM).",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "temperaturePreference": {
+          "type": "string",
+          "description": "Thermal comfort preference.",
+          "enum": ["prefer_cool", "balanced", "prefer_warm"]
+        },
+        "bandwidthLimitKbps": {
+          "type": "number",
+          "description": "Target low-bandwidth telemetry threshold in kbps."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "homeLocation",
+        "workLocation",
+        "workHoursStart",
+        "workHoursEnd",
+        "exerciseTime",
+        "cyclingTime",
+        "temperaturePreference",
+        "bandwidthLimitKbps",
+        "updatedAt"
+      ]
+    },
+    "SavedLocationRecord": {
+      "title": "SavedLocationRecord",
+      "description": "Cloud-bookmarked city, district, or agricultural station with latest weather telemetry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who saved this location.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Location name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "description": "Country name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "admin1": {
+          "type": "string",
+          "description": "State or Union Territory name.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Geographic latitude (-90 to 90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Geographic longitude (-180 to 180)."
+        },
+        "lastTempC": {
+          "type": "number",
+          "description": "Last recorded temperature in Celsius."
+        },
+        "lastAqi": {
+          "type": "number",
+          "description": "Last recorded US AQI value."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user note for this station.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when location was bookmarked."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when location was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "country",
+        "admin1",
+        "latitude",
+        "longitude",
+        "lastTempC",
+        "lastAqi",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeatherSnapshotRecord": {
+      "title": "WeatherSnapshotRecord",
+      "description": "Historical meteorological, heatwave, AQI, and cyclone/flood telemetry snapshot saved to the cloud database.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who recorded the snapshot.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "locationName": {
+          "type": "string",
+          "description": "City or station name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "description": "State or country region.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of observation."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of observation."
+        },
+        "temperatureC": {
+          "type": "number",
+          "description": "Calibrated air temperature in Celsius."
+        },
+        "apparentTempC": {
+          "type": "number",
+          "description": "Feels-like heat index in Celsius."
+        },
+        "dailyMaxTempC": {
+          "type": "number",
+          "description": "Peak daily maximum temperature in Celsius."
+        },
+        "humidityPct": {
+          "type": "number",
+          "description": "Relative humidity percentage."
+        },
+        "windSpeedKmh": {
+          "type": "number",
+          "description": "Surface wind speed in km/h."
+        },
+        "usAqi": {
+          "type": "number",
+          "description": "Calibrated US EPA Air Quality Index."
+        },
+        "indianNaqi": {
+          "type": "number",
+          "description": "Official Indian CPCB NAQI."
+        },
+        "heatwaveTier": {
+          "type": "string",
+          "description": "IMD thermal alert tier.",
+          "enum": ["Green", "Yellow", "Orange", "Red"]
+        },
+        "cycloneTier": {
+          "type": "string",
+          "description": "IMD cyclone alert tier.",
+          "enum": ["Green", "Yellow", "Orange", "Red"]
+        },
+        "floodTier": {
+          "type": "string",
+          "description": "CWC/GloFAS flood alert tier.",
+          "enum": ["Green", "Yellow", "Orange", "Red"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Custom observation or agricultural log note.",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "locationName",
+        "region",
+        "latitude",
+        "longitude",
+        "temperatureC",
+        "apparentTempC",
+        "dailyMaxTempC",
+        "humidityPct",
+        "windSpeedKmh",
+        "usAqi",
+        "indianNaqi",
+        "heatwaveTier",
+        "cycloneTier",
+        "floodTier",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FieldReportRecord": {
+      "title": "FieldReportRecord",
+      "description": "Ground-truth weather, crop, flood waterlogging, or heatwave field report stored in the cloud database.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reporting user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the reporter.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "locationName": {
+          "type": "string",
+          "description": "Reported city, village, or district.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of field report."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of field report."
+        },
+        "category": {
+          "type": "string",
+          "description": "Hazard or observation category.",
+          "enum": [
+            "Heatwave",
+            "Flood / Waterlogging",
+            "Cyclone / Wind",
+            "Crop / Soil",
+            "Air Quality / Dust"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "description": "Observed severity tier.",
+          "enum": ["Green", "Yellow", "Orange", "Red"]
+        },
+        "observation": {
+          "type": "string",
+          "description": "Detailed ground-truth observation note.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "temperatureC": {
+          "type": "number",
+          "description": "Ambient temperature at time of report in Celsius."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "authorName",
+        "locationName",
+        "latitude",
+        "longitude",
+        "category",
+        "severity",
+        "observation",
+        "temperatureC",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RadarStationRecord": {
+      "title": "RadarStationRecord",
+      "description": "User's integrated Doppler weather radar or personal ground-truth telemetry station with live 1-second sync calibration.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the radar owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stationName": {
+          "type": "string",
+          "description": "Name of the integrated radar or ground station.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "radarType": {
+          "type": "string",
+          "description": "Radar architecture type.",
+          "enum": ["IMD_DWR", "CUSTOM_TILE", "PERSONAL_PWS", "DUAL_POL_DOPPLER"]
+        },
+        "customTileUrl": {
+          "type": "string",
+          "description": "Optional custom XYZ radar tile template URL or endpoint.",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Radar latitude (-90 to 90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Radar longitude (-180 to 180)."
+        },
+        "rangeKm": {
+          "type": "number",
+          "description": "Effective Doppler surveillance range in km (10 to 600)."
+        },
+        "frequencyBand": {
+          "type": "string",
+          "description": "Radar operating frequency band.",
+          "enum": ["S-Band (10 cm)", "C-Band (5 cm)", "X-Band (3 cm)", "Ka-Band (MMW)"]
+        },
+        "calibratedTempC": {
+          "type": "number",
+          "description": "Ground-truth calibrated temperature in Celsius."
+        },
+        "calibratedHumidityPct": {
+          "type": "number",
+          "description": "Ground-truth calibrated relative humidity percentage."
+        },
+        "calibratedWindSpeedKmh": {
+          "type": "number",
+          "description": "Ground-truth calibrated wind speed in km/h."
+        },
+        "calibratedPressureHpa": {
+          "type": "number",
+          "description": "Ground-truth calibrated sea-level pressure in hPa."
+        },
+        "calibratedRainRateMmH": {
+          "type": "number",
+          "description": "Ground-truth calibrated rainfall intensity in mm/h."
+        },
+        "calibratedReflectivityDbz": {
+          "type": "number",
+          "description": "Radar base reflectivity in dBZ (-30 to 85)."
+        },
+        "autoSyncEverySecond": {
+          "type": "boolean",
+          "description": "Whether 1Hz live telemetry streaming and calibration are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "stationName",
+        "radarType",
+        "customTileUrl",
+        "latitude",
+        "longitude",
+        "rangeKm",
+        "frequencyBand",
+        "calibratedTempC",
+        "calibratedHumidityPct",
+        "calibratedWindSpeedKmh",
+        "calibratedPressureHpa",
+        "calibratedRainRateMmH",
+        "calibratedReflectivityDbz",
+        "autoSyncEverySecond",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Stores per-user weather routine settings and preferences keyed by Firebase Auth UID."
+    },
+    "/savedLocations/{locationId}": {
+      "schema": {
+        "$ref": "#/entities/SavedLocationRecord"
+      },
+      "description": "Stores user-bookmarked locations with latest temperature and AQI telemetry."
+    },
+    "/weatherSnapshots/{snapshotId}": {
+      "schema": {
+        "$ref": "#/entities/WeatherSnapshotRecord"
+      },
+      "description": "Stores saved meteorological, thermal heatwave, AQI, and cyclone/flood telemetry logs."
+    },
+    "/fieldReports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/FieldReportRecord"
+      },
+      "description": "Stores ground-truth citizen and agricultural field reports."
+    },
+    "/radarStations/{radarId}": {
+      "schema": {
+        "$ref": "#/entities/RadarStationRecord"
+      },
+      "description": "Stores user-integrated Doppler weather radar stations and live 1-second calibration profiles."
+    }
+  }
+}

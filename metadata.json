@@ -1,0 +1,14 @@
+{
+  "name": "Remix WeatherGPT - Intelligent AI Weather Assistant \u0026 Impact Advisor",
+  "description": "An intelligent, conversational AI weather assistant powered by Gemini and live meteorological data. Translates forecasts into personalized activity advice, travel weather, severe alerts, agriculture guidance, and sky vision analysis.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone",
+    "camera",
+    "accelerometer",
+    "gyroscope"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

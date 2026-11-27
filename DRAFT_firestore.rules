@@ -1,0 +1,483 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------
+    // Hardened Global Primitives
+    // -------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTier(val) {
+      return val is string && val.size() <= 10 && val in ['Green', 'Yellow', 'Orange', 'Red'];
+    }
+
+    function isValidLat(lat) {
+      return (lat is int || lat is float) && lat >= -90 && lat <= 90;
+    }
+
+    function isValidLon(lon) {
+      return (lon is int || lon is float) && lon >= -180 && lon <= 180;
+    }
+
+    // -------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------
+    function isValidUserSettings(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'homeLocation',
+          'workLocation',
+          'workHoursStart',
+          'workHoursEnd',
+          'exerciseTime',
+          'cyclingTime',
+          'temperaturePreference',
+          'bandwidthLimitKbps',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'homeLocation',
+          'workLocation',
+          'workHoursStart',
+          'workHoursEnd',
+          'exerciseTime',
+          'cyclingTime',
+          'temperaturePreference',
+          'bandwidthLimitKbps',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.homeLocation is string && data.homeLocation.size() >= 1 && data.homeLocation.size() <= 120 &&
+        data.workLocation is string && data.workLocation.size() >= 1 && data.workLocation.size() <= 120 &&
+        data.workHoursStart is string && data.workHoursStart.size() >= 1 && data.workHoursStart.size() <= 10 &&
+        data.workHoursEnd is string && data.workHoursEnd.size() >= 1 && data.workHoursEnd.size() <= 10 &&
+        data.exerciseTime is string && data.exerciseTime.size() >= 1 && data.exerciseTime.size() <= 10 &&
+        data.cyclingTime is string && data.cyclingTime.size() >= 1 && data.cyclingTime.size() <= 10 &&
+        data.temperaturePreference is string && data.temperaturePreference.size() <= 20 &&
+        data.temperaturePreference in ['prefer_cool', 'balanced', 'prefer_warm'] &&
+        (data.bandwidthLimitKbps is int || data.bandwidthLimitKbps is float) &&
+        data.bandwidthLimitKbps >= 5 && data.bandwidthLimitKbps <= 10000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedLocation(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'country',
+          'admin1',
+          'latitude',
+          'longitude',
+          'lastTempC',
+          'lastAqi',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'country',
+          'admin1',
+          'latitude',
+          'longitude',
+          'lastTempC',
+          'lastAqi',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+        data.admin1 is string && data.admin1.size() <= 100 &&
+        isValidLat(data.latitude) &&
+        isValidLon(data.longitude) &&
+        (data.lastTempC is int || data.lastTempC is float) && data.lastTempC >= -90 && data.lastTempC <= 70 &&
+        (data.lastAqi is int || data.lastAqi is float) && data.lastAqi >= 0 && data.lastAqi <= 500 &&
+        data.notes is string && data.notes.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWeatherSnapshot(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'locationName',
+          'region',
+          'latitude',
+          'longitude',
+          'temperatureC',
+          'apparentTempC',
+          'dailyMaxTempC',
+          'humidityPct',
+          'windSpeedKmh',
+          'usAqi',
+          'indianNaqi',
+          'heatwaveTier',
+          'cycloneTier',
+          'floodTier',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'locationName',
+          'region',
+          'latitude',
+          'longitude',
+          'temperatureC',
+          'apparentTempC',
+          'dailyMaxTempC',
+          'humidityPct',
+          'windSpeedKmh',
+          'usAqi',
+          'indianNaqi',
+          'heatwaveTier',
+          'cycloneTier',
+          'floodTier',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 120 &&
+        data.region is string && data.region.size() >= 1 && data.region.size() <= 120 &&
+        isValidLat(data.latitude) &&
+        isValidLon(data.longitude) &&
+        (data.temperatureC is int || data.temperatureC is float) && data.temperatureC >= -90 && data.temperatureC <= 70 &&
+        (data.apparentTempC is int || data.apparentTempC is float) && data.apparentTempC >= -100 && data.apparentTempC <= 85 &&
+        (data.dailyMaxTempC is int || data.dailyMaxTempC is float) && data.dailyMaxTempC >= -90 && data.dailyMaxTempC <= 75 &&
+        (data.humidityPct is int || data.humidityPct is float) && data.humidityPct >= 0 && data.humidityPct <= 100 &&
+        (data.windSpeedKmh is int || data.windSpeedKmh is float) && data.windSpeedKmh >= 0 && data.windSpeedKmh <= 400 &&
+        (data.usAqi is int || data.usAqi is float) && data.usAqi >= 0 && data.usAqi <= 500 &&
+        (data.indianNaqi is int || data.indianNaqi is float) && data.indianNaqi >= 0 && data.indianNaqi <= 500 &&
+        isValidTier(data.heatwaveTier) &&
+        isValidTier(data.cycloneTier) &&
+        isValidTier(data.floodTier) &&
+        data.note is string && data.note.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFieldReport(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'authorName',
+          'locationName',
+          'latitude',
+          'longitude',
+          'category',
+          'severity',
+          'observation',
+          'temperatureC',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'authorName',
+          'locationName',
+          'latitude',
+          'longitude',
+          'category',
+          'severity',
+          'observation',
+          'temperatureC',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+        data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 120 &&
+        isValidLat(data.latitude) &&
+        isValidLon(data.longitude) &&
+        data.category is string && data.category.size() <= 40 &&
+        data.category in [
+          'Heatwave',
+          'Flood / Waterlogging',
+          'Cyclone / Wind',
+          'Crop / Soil',
+          'Air Quality / Dust'
+        ] &&
+        isValidTier(data.severity) &&
+        data.observation is string && data.observation.size() >= 1 && data.observation.size() <= 500 &&
+        (data.temperatureC is int || data.temperatureC is float) && data.temperatureC >= -90 && data.temperatureC <= 70 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRadarStation(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'stationName',
+          'radarType',
+          'customTileUrl',
+          'latitude',
+          'longitude',
+          'rangeKm',
+          'frequencyBand',
+          'calibratedTempC',
+          'calibratedHumidityPct',
+          'calibratedWindSpeedKmh',
+          'calibratedPressureHpa',
+          'calibratedRainRateMmH',
+          'calibratedReflectivityDbz',
+          'autoSyncEverySecond',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'stationName',
+          'radarType',
+          'customTileUrl',
+          'latitude',
+          'longitude',
+          'rangeKm',
+          'frequencyBand',
+          'calibratedTempC',
+          'calibratedHumidityPct',
+          'calibratedWindSpeedKmh',
+          'calibratedPressureHpa',
+          'calibratedRainRateMmH',
+          'calibratedReflectivityDbz',
+          'autoSyncEverySecond',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 120 &&
+        data.radarType is string && data.radarType.size() <= 30 &&
+        data.radarType in ['IMD_DWR', 'CUSTOM_TILE', 'PERSONAL_PWS', 'DUAL_POL_DOPPLER'] &&
+        data.customTileUrl is string && data.customTileUrl.size() <= 400 &&
+        isValidLat(data.latitude) &&
+        isValidLon(data.longitude) &&
+        (data.rangeKm is int || data.rangeKm is float) && data.rangeKm >= 10 && data.rangeKm <= 600 &&
+        data.frequencyBand is string && data.frequencyBand.size() <= 30 &&
+        data.frequencyBand in ['S-Band (10 cm)', 'C-Band (5 cm)', 'X-Band (3 cm)', 'Ka-Band (MMW)'] &&
+        (data.calibratedTempC is int || data.calibratedTempC is float) && data.calibratedTempC >= -90 && data.calibratedTempC <= 70 &&
+        (data.calibratedHumidityPct is int || data.calibratedHumidityPct is float) && data.calibratedHumidityPct >= 0 && data.calibratedHumidityPct <= 100 &&
+        (data.calibratedWindSpeedKmh is int || data.calibratedWindSpeedKmh is float) && data.calibratedWindSpeedKmh >= 0 && data.calibratedWindSpeedKmh <= 400 &&
+        (data.calibratedPressureHpa is int || data.calibratedPressureHpa is float) && data.calibratedPressureHpa >= 850 && data.calibratedPressureHpa <= 1085 &&
+        (data.calibratedRainRateMmH is int || data.calibratedRainRateMmH is float) && data.calibratedRainRateMmH >= 0 && data.calibratedRainRateMmH <= 500 &&
+        (data.calibratedReflectivityDbz is int || data.calibratedReflectivityDbz is float) && data.calibratedReflectivityDbz >= -30 && data.calibratedReflectivityDbz <= 85 &&
+        data.autoSyncEverySecond is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------
+    // 1. /users/{userId} - Per-user profile & routine settings
+    // -------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserSettings(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'homeLocation',
+          'workLocation',
+          'workHoursStart',
+          'workHoursEnd',
+          'exerciseTime',
+          'cyclingTime',
+          'temperaturePreference',
+          'bandwidthLimitKbps',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // 2. /savedLocations/{locationId} - Cloud-bookmarked stations
+    // -------------------------------------------------------------
+    match /savedLocations/{locationId} {
+      allow get: if isSignedIn() && isValidId(locationId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(locationId) &&
+        isValidSavedLocation(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(locationId) &&
+        isValidSavedLocation(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'country',
+          'admin1',
+          'lastTempC',
+          'lastAqi',
+          'notes',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(locationId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // 3. /weatherSnapshots/{snapshotId} - Saved telemetry logs
+    // -------------------------------------------------------------
+    match /weatherSnapshots/{snapshotId} {
+      allow get: if isSignedIn() && isValidId(snapshotId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(snapshotId) &&
+        isValidWeatherSnapshot(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(snapshotId) &&
+        isValidWeatherSnapshot(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'note',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(snapshotId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // 4. /fieldReports/{reportId} - Ground-truth field observations
+    // -------------------------------------------------------------
+    match /fieldReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidFieldReport(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidFieldReport(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'severity',
+          'observation',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // 5. /radarStations/{radarId} - Integrated Doppler Radar & 1s Sync
+    // -------------------------------------------------------------
+    match /radarStations/{radarId} {
+      allow get: if isSignedIn() && isValidId(radarId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(radarId) &&
+        isValidRadarStation(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(radarId) &&
+        isValidRadarStation(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'stationName',
+          'radarType',
+          'customTileUrl',
+          'latitude',
+          'longitude',
+          'rangeKm',
+          'frequencyBand',
+          'calibratedTempC',
+          'calibratedHumidityPct',
+          'calibratedWindSpeedKmh',
+          'calibratedPressureHpa',
+          'calibratedRainRateMmH',
+          'calibratedReflectivityDbz',
+          'autoSyncEverySecond',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(radarId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}
